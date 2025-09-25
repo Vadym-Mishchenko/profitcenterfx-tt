@@ -1,35 +1,59 @@
 import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "/vite.svg";
+import { useStats } from "./hooks/useStats";
 import "./App.css";
 
-function App() {
-  const [count, setCount] = useState(0);
+export const App = () => {
+  const { start, getStats, isReceiving, isStarted, isConnected } = useStats();
+
+  const [stats, setStats] = useState(null);
+  const [message, setMessage] = useState("");
+
+  const handleStart = () => {
+    start();
+    setMessage("");
+  };
+
+  const handleStats = () => {
+    if (!isStarted) {
+      setMessage("⚠️ Нажмите «Старт», чтобы подключиться к котировкам");
+      setStats(null);
+      return;
+    }
+
+    const s = getStats();
+    if (!s) {
+      setMessage("⚠️ Данных пока нет. Подождите поступления котировок…");
+      setStats(null);
+      return;
+    }
+
+    setStats(s);
+    setMessage("");
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  );
-}
+    <div className="main-container">
+      <div className="btn-container">
+        <button onClick={handleStart}>Старт</button>
+        <button onClick={handleStats}>Статистика</button>
 
-export default App;
+        <span className="indicator-container">{isConnected ? "🟢" : "🔴"}</span>
+      </div>
+
+      {isStarted && !isReceiving && <p>⏳ Ожидание данных...</p>}
+
+      {message && <p>{message}</p>}
+
+      {stats && (
+        <div className="stats-container">
+          <p>📊 Среднее: {stats.mean}</p>
+          <p>📊 Стандартное отклонение: {stats.stddev}</p>
+          <p>📊 Медиана: {stats.median}</p>
+          <p>📊 Мода: {stats.mode}</p>
+          <p>📊 Потерянные котировки: {stats.lost}</p>
+          <p>⏱ Время расчёта (мс): {stats.elapsed}</p>
+        </div>
+      )}
+    </div>
+  );
+};

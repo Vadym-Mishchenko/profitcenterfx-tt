@@ -1,16 +1,41 @@
-# React + Vite
+# ProfitCenterFX Test Task
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Тестовое задание: React SPA для обработки котировок с биржи.
 
-Currently, two official plugins are available:
+## 🚀 Задача
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Реализовать приложение, которое:
 
-## React Compiler
+- Подключается к эмулятору котировок по WebSocket:  
+  `wss://trade.termplat.com:8800/?password=1234`
+- Получает данные в формате `{ id, value }`
+- Считает статистические параметры:
+  - Среднее
+  - Стандартное отклонение
+  - Медиана
+  - Мода (одна, при мультимоде — любую)
+  - Количество потерянных котировок
+  - Время расчёта статистики
+- Оптимизировано для работы с очень большим потоком данных (до триллиона).
 
-The React Compiler is not enabled on this template. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🛠 Технологии
 
-## Expanding the ESLint configuration
+- React 18 (функциональные компоненты + хуки)
+- WebSocket API
+- useRef для хранения агрегатов без лишних ререндеров
+- Алгоритмы:
+  - Две бинарные кучи для медианы
+  - Map для моды
+  - On-the-fly расчёт среднего и дисперсии
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## ✅ Функционал
+
+- Кнопка Старт — подключает к WebSocket и начинает приём данных
+- Кнопка Статистика — считает и выводит параметры в интерфейсе
+- UI показывает:
+  - Среднее
+  - Стандартное отклонение
+  - Медиану
+  - Моду
+  - Потерянные котировки
+  - Время расчёта (мс)
